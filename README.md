@@ -80,7 +80,7 @@ Final local verification (December 2026):
 - `npm test`: 4 scoring tests passed.
 - `npm run test:e2e`: 18 request-level checks passed with Gemini unconfigured, including registration/login, consent, report ownership, photo validation/privacy, persistent gallery and notifications, related and unrelated reports, and fallback labeling.
 - `npm run test:e2e` with an intentionally invalid local Gemini key: 18 checks passed; the live Gemini failure was caught and clearly fell back to the basic matcher. Only synthetic object drawings were used.
-- `npm run test:e2e` with the owner's free-tier Gemini key: 18 checks passed in live mode. Gemini analyzed the synthetic earbud illustrations, generated editable item suggestions, and produced a persistent possible-match notification. The unrelated umbrella drawing did not match.
+- `npm run test:e2e` with the owner's free-tier Gemini key: 19 checks passed in live mode. Gemini analyzed the synthetic earbud illustrations, generated editable item suggestions, and produced a persistent possible-match notification. The unrelated umbrella drawing did not match, and the test resolved its synthetic found reports afterward.
 - `npm run test:browser`: passed at 390×844 and 1440×960; checked branding, readable problem/solution/AI content, reduced motion, and login/registration entry point.
 - `npm run typecheck` and `npm run build`: passed.
 - `npm audit`: zero vulnerabilities.

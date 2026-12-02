@@ -178,6 +178,14 @@ try {
   assert.ok(galleryAfterResolve.payload.items.some((item) => item.id === found.payload.id));
   await check('report owner can resolve a complaint and found gallery remains active', async () => {});
 
+  const resolveFound = await request(`/api/reports/${found.payload.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'resolved' }), cookie: userB });
+  assert.equal(resolveFound.response.status, 200);
+  const resolveUnrelated = await request(`/api/reports/${unrelated.payload.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'resolved' }), cookie: userB });
+  assert.equal(resolveUnrelated.response.status, 200);
+  const galleryAfterCleanup = await request('/api/found');
+  assert.ok(!galleryAfterCleanup.payload.items.some((item) => [found.payload.id, unrelated.payload.id].includes(item.id)));
+  await check('synthetic found reports are resolved after end-to-end verification', async () => {});
+
   process.stdout.write(`\n${passed.length} integration checks passed (Gemini mode: ${geminiMode}).\n`);
 } catch (error) {
   process.stderr.write(`FAIL after ${passed.length} checks: ${error?.stack || error}\n`);
