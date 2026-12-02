@@ -71,39 +71,36 @@ npm run build
 npm audit --omit=dev
 ```
 
-`npm run test:e2e` expects the local Worker and D1 database to be running. It creates unique synthetic test accounts and reports in the local database; it does not seed or publish reports. The AI-live path requires a user-supplied Gemini API key and is reported separately from fallback-mode results.
+`npm run test:e2e` defaults to a local Worker and D1 database. Set `FINN_TEST_URL` to a deployment URL to run against that environment. Set `FINN_GEMINI_MODE=live` only when Gemini is configured and you approve sending the included synthetic object drawings to it; the suite refuses to guess when a configured key is detected.
 
-### Latest recorded local results
+### Verified production results (December 2, 2026)
 
-Final local verification (December 2026):
+Live end-to-end run against [finn.iamsatyeah.workers.dev](https://finn.iamsatyeah.workers.dev) completed with `FINN_GEMINI_MODE=live`: **19 integration checks passed**. The tests used synthetic adult-evaluator accounts and generated object drawings only.
 
-- `npm test`: 4 scoring tests passed.
-- `npm run test:e2e`: 18 request-level checks passed with Gemini unconfigured, including registration/login, consent, report ownership, photo validation/privacy, persistent gallery and notifications, related and unrelated reports, and fallback labeling.
-- `npm run test:e2e` with an intentionally invalid local Gemini key: 18 checks passed; the live Gemini failure was caught and clearly fell back to the basic matcher. Only synthetic object drawings were used.
-- `npm run test:e2e` with the owner's free-tier Gemini key: 19 checks passed in live mode. Gemini analyzed the synthetic earbud illustrations, generated editable item suggestions, and produced a persistent possible-match notification. The unrelated umbrella drawing did not match, and the test resolved its synthetic found reports afterward.
-- `npm run test:browser`: passed at 390×844 and 1440×960; checked branding, readable problem/solution/AI content, reduced motion, and login/registration entry point.
-- `npm run typecheck` and `npm run build`: passed.
-- `npm audit`: zero vulnerabilities.
-- Gitleaks v8.30.1 scanned the complete local Git history and found no leaks.
-- A free-tier Cloudflare D1 database named `finn` was created in APAC and migration `0001_initial.sql` applied. A Worker deployment is pending a token with Workers Scripts edit permission.
+- Registration, duplicate rejection, adult confirmation, wrong-password rejection, and successful login passed.
+- Lost complaint creation and persistence passed; the reference photo remained private to its owner.
+- Found-item upload with six photos and free-text locations passed; seven photos and an image MIME mismatch were rejected.
+- Gemini analyzed the synthetic photo and returned editable suggestions. A related found item produced a Gemini-attributed possible-match notification containing the collection location.
+- An unrelated synthetic umbrella produced no notification.
+- Notification read state and reports remained available through a separate authenticated session, confirming shared production D1 persistence.
+- Public gallery/photo behavior, account privacy, ownership checks, and consent enforcement passed.
+- The suite resolved and then removed its synthetic production reports and test accounts from D1 after verification.
 
-Gemini was verified against the real API using only the synthetic test drawings. The public Worker and cross-device workflow remain unverified until the Worker is deployed. Local request-level checks use a local Worker and local D1; they do not establish cross-device behavior on a public deployment.
-
+The public production endpoint reports Gemini available. These are functional checks, not claims about matching accuracy. The prototype's matching scores remain heuristic. Earlier local browser, unit, build, typecheck, and secret-scan results are historical local checks and are not presented as part of this production run.
 ## Free-tier limits and scope
 
 Cloudflare's published free limits currently include 100,000 Worker requests per day, D1 row-read/write quotas, and 500 MB maximum size per free D1 database. D1 queries can fail after free quotas are reached. Image blobs consume the same limited D1 storage as metadata, so this prototype compresses images and is intended for a shortlisting demonstration. It makes no paid-service calls by design and does not activate a paid plan. Check current limits before a public demo.
 
 There is no real student identity verification, email/OTP, staff review, ownership proof, campus-wide authorization, notification delivery outside the app, or advanced Campus Heroes program. Self-reported roll numbers are not verified. Do not use real student data.
 
-## Deployment setup
+## Deployment
 
-The source is published at [github.com/daddysatyeah/finn](https://github.com/daddysatyeah/finn), and the repository is public. The free-tier D1 database is provisioned and migrated. The public Worker has not been deployed yet because the active Cloudflare token does not have Workers Scripts access. No live prototype URL is available until deployment succeeds.
+- Public source: [github.com/daddysatyeah/finn](https://github.com/daddysatyeah/finn)
+- Live prototype: [finn.iamsatyeah.workers.dev](https://finn.iamsatyeah.workers.dev)
+- Hosting and shared data: Cloudflare Workers and D1 on the free tier. Photos are stored in D1; no R2 or paid-plan activation is required.
+- Gemini is configured as a server-side Worker secret. The key is not included in the browser bundle, README, or repository.
 
-Wrangler uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for account-token authentication. Use a short-lived account-scoped token, store it only in the ignored local `.env`, and never commit it. The account token must permit Workers Scripts edit actions to create the first Worker. It should not grant billing access; revoke or narrow it after deployment. No Pages, R2, Workers Routes, or Billing permissions are needed for this Workers.dev deployment.
-
-Configure `GEMINI_API_KEY` as a Cloudflare Worker secret using `npx wrangler secret put GEMINI_API_KEY`, build with `npm run build`, and deploy with `npx wrangler deploy`. Then verify the public Worker from independent sessions and run the synthetic lost-to-found-to-notification workflow against the shared D1 database. If Cloudflare requests billing activation or paid-plan enrollment, stop before enabling it.
-
-The prototype uses D1 for photo blobs specifically to avoid R2 billing activation. No paid plan or billing service was enabled.
+For deployment maintenance, keep `GEMINI_API_KEY` in Worker secrets and Cloudflare credentials in ignored local environment files. Never commit either. The project does not require billing permissions or paid services.
 
 ## Repository hygiene
 
