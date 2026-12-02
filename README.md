@@ -80,11 +80,14 @@ Final local verification (December 2026):
 - `npm test`: 4 scoring tests passed.
 - `npm run test:e2e`: 18 request-level checks passed with Gemini unconfigured, including registration/login, consent, report ownership, photo validation/privacy, persistent gallery and notifications, related and unrelated reports, and fallback labeling.
 - `npm run test:e2e` with an intentionally invalid local Gemini key: 18 checks passed; the live Gemini failure was caught and clearly fell back to the basic matcher. Only synthetic object drawings were used.
+- `npm run test:e2e` with the owner's free-tier Gemini key: 18 checks passed in live mode. Gemini analyzed the synthetic earbud illustrations, generated editable item suggestions, and produced a persistent possible-match notification. The unrelated umbrella drawing did not match.
 - `npm run test:browser`: passed at 390×844 and 1440×960; checked branding, readable problem/solution/AI content, reduced motion, and login/registration entry point.
 - `npm run typecheck` and `npm run build`: passed.
 - `npm audit`: zero vulnerabilities.
+- Gitleaks v8.30.1 scanned the complete local Git history and found no leaks.
+- A free-tier Cloudflare D1 database named `finn` was created in APAC and migration `0001_initial.sql` applied. No Worker has been deployed yet.
 
-The real Gemini-success path and public Cloudflare deployment remain unverified: no owner API key or Cloudflare authorization was available. Local request-level checks use a local Worker and D1; they do not establish cross-device behavior on a public deployment.
+Gemini was verified against the real API using only the synthetic test drawings. The public Worker and cross-device workflow remain unverified pending release approval and deployment. Local request-level checks use a local Worker and local D1; they do not establish cross-device behavior on a public deployment.
 
 ## Free-tier limits and scope
 
@@ -94,14 +97,11 @@ There is no real student identity verification, email/OTP, staff review, ownersh
 
 ## Deployment setup
 
-Public deployment and repository publishing require the owner's release approval. After that approval:
+The private GitHub repository and free-tier D1 database are prepared. Pushing the source, changing the repository visibility, and deploying the public Worker require the owner's final release approval. The repository is currently empty because the tested commits remain local.
 
-1. Create the private GitHub repository `finn` and push the tested commit.
-2. Sign in to a free Cloudflare account and create a D1 database named `finn`; replace the local placeholder `database_id` in `wrangler.jsonc` with the returned ID.
-3. Apply migrations with `npx wrangler d1 migrations apply finn --remote`.
-4. Configure `GEMINI_API_KEY` with `npx wrangler secret put GEMINI_API_KEY` only if the owner supplies an eligible free-tier key and accepts the free-tier data terms.
-5. Run `npm run build`, verify Cloudflare's plan remains free, and deploy with `npx wrangler deploy`.
-6. Verify the public deployment in a separate session and repeat the end-to-end workflow with synthetic objects.
+Wrangler uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for account-token authentication. Use a short-lived account-scoped token, store it only in the ignored local `.env`, and never commit it. The current token should not grant billing access. Creating the first Worker requires broader Workers Admin access than editing an existing Worker; add that permission only for the release and revoke or narrow the token afterward. No Pages, R2, Workers Routes, or Billing permissions are needed for this Workers.dev deployment.
+
+After approval, configure `GEMINI_API_KEY` as a Cloudflare Worker secret using `npx wrangler secret put GEMINI_API_KEY`, build with `npm run build`, and deploy with `npx wrangler deploy`. Then verify the public Worker from independent sessions and run the synthetic lost-to-found-to-notification workflow against the shared D1 database. If Cloudflare requests billing activation or paid-plan enrollment, stop before enabling it.
 
 If Cloudflare requests billing activation or paid-plan enrollment for any required step, stop before enabling it. The current prototype uses D1 for photo blobs specifically to avoid R2 billing activation.
 
