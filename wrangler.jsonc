@@ -4,6 +4,9 @@
   "main": "worker/index.js",
   "compatibility_date": "2026-12-02",
   "vars": { "GEMINI_MODEL": "gemini-3.5-flash-lite" },
+  "observability": {
+    "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true }
+  },
   "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "single-page-application" },
   "d1_databases": [{ "binding": "DB", "database_name": "finn", "database_id": "bc5f4fbc-aae1-4a7d-a404-a9934cfcf8a0", "migrations_dir": "migrations" }]
 }

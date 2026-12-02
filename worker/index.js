@@ -2,6 +2,8 @@ const SESSION_COOKIE = 'finn_session';
 const SESSION_TTL = 7 * 24 * 60 * 60;
 const PHOTO_LIMIT = 1024 * 1024;
 const MAX_FOUND_PHOTOS = 6;
+// Workers WebCrypto supports at most 100,000 PBKDF2 iterations per operation.
+const PASSWORD_ITERATIONS = 100_000;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -58,7 +60,7 @@ async function digest(value) {
 
 async function hashPassword(password, salt) {
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
-  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: base64ToBytes(salt), iterations: 600000, hash: 'SHA-256' }, key, 256);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: base64ToBytes(salt), iterations: PASSWORD_ITERATIONS, hash: 'SHA-256' }, key, 256);
   return bytesToBase64(new Uint8Array(bits));
 }
 
@@ -387,6 +389,12 @@ export default {
         return await handle(request, env);
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unexpected error.';
+        console.error('FINN API request failed', {
+          method: request.method,
+          path: new URL(request.url).pathname,
+          errorName: error instanceof Error ? error.name : 'UnknownError',
+          errorMessage: message,
+        });
         const status = /photo|location|personal|complete|password|roll number|choose|must be/i.test(message) ? 400 : 500;
         return json({ error: status === 500 ? 'The request could not be completed. Please try again.' : message }, status);
       }
