@@ -85,9 +85,9 @@ Final local verification (December 2026):
 - `npm run typecheck` and `npm run build`: passed.
 - `npm audit`: zero vulnerabilities.
 - Gitleaks v8.30.1 scanned the complete local Git history and found no leaks.
-- A free-tier Cloudflare D1 database named `finn` was created in APAC and migration `0001_initial.sql` applied. No Worker has been deployed yet.
+- A free-tier Cloudflare D1 database named `finn` was created in APAC and migration `0001_initial.sql` applied. A Worker deployment is pending a token with Workers Scripts edit permission.
 
-Gemini was verified against the real API using only the synthetic test drawings. The public Worker and cross-device workflow remain unverified pending release approval and deployment. Local request-level checks use a local Worker and local D1; they do not establish cross-device behavior on a public deployment.
+Gemini was verified against the real API using only the synthetic test drawings. The public Worker and cross-device workflow remain unverified until the Worker is deployed. Local request-level checks use a local Worker and local D1; they do not establish cross-device behavior on a public deployment.
 
 ## Free-tier limits and scope
 
@@ -97,13 +97,13 @@ There is no real student identity verification, email/OTP, staff review, ownersh
 
 ## Deployment setup
 
-The private GitHub repository and free-tier D1 database are prepared. Pushing the source, changing the repository visibility, and deploying the public Worker require the owner's final release approval. The repository is currently empty because the tested commits remain local.
+The source is published at [github.com/daddysatyeah/finn](https://github.com/daddysatyeah/finn), and the repository is public. The free-tier D1 database is provisioned and migrated. The public Worker has not been deployed yet because the active Cloudflare token does not have Workers Scripts access. No live prototype URL is available until deployment succeeds.
 
-Wrangler uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for account-token authentication. Use a short-lived account-scoped token, store it only in the ignored local `.env`, and never commit it. The current token should not grant billing access. Creating the first Worker requires broader Workers Admin access than editing an existing Worker; add that permission only for the release and revoke or narrow the token afterward. No Pages, R2, Workers Routes, or Billing permissions are needed for this Workers.dev deployment.
+Wrangler uses `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` for account-token authentication. Use a short-lived account-scoped token, store it only in the ignored local `.env`, and never commit it. The account token must permit Workers Scripts edit actions to create the first Worker. It should not grant billing access; revoke or narrow it after deployment. No Pages, R2, Workers Routes, or Billing permissions are needed for this Workers.dev deployment.
 
-After approval, configure `GEMINI_API_KEY` as a Cloudflare Worker secret using `npx wrangler secret put GEMINI_API_KEY`, build with `npm run build`, and deploy with `npx wrangler deploy`. Then verify the public Worker from independent sessions and run the synthetic lost-to-found-to-notification workflow against the shared D1 database. If Cloudflare requests billing activation or paid-plan enrollment, stop before enabling it.
+Configure `GEMINI_API_KEY` as a Cloudflare Worker secret using `npx wrangler secret put GEMINI_API_KEY`, build with `npm run build`, and deploy with `npx wrangler deploy`. Then verify the public Worker from independent sessions and run the synthetic lost-to-found-to-notification workflow against the shared D1 database. If Cloudflare requests billing activation or paid-plan enrollment, stop before enabling it.
 
-If Cloudflare requests billing activation or paid-plan enrollment for any required step, stop before enabling it. The current prototype uses D1 for photo blobs specifically to avoid R2 billing activation.
+The prototype uses D1 for photo blobs specifically to avoid R2 billing activation. No paid plan or billing service was enabled.
 
 ## Repository hygiene
 
