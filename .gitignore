@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+GEMINI_API_KEY=*
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+playwright-report/
+test-results/
+tsconfig.tsbuildinfo
+private-data/
+uploads/
